@@ -23,6 +23,13 @@ const userSchema = mongoose.Schema(
       required: true,
       default: false,
     },
+
+    wishlist: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Product",
+      },
+    ],
   },
   { timestamps: true }
 );

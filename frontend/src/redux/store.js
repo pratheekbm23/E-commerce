@@ -5,6 +5,8 @@ import authReducer from "./features/auth/authSlice";
 import favoritesReducer from "../redux/features/favorites/favoriteSlice";
 import cartSliceReducer from "../redux/features/cart/cartSlice";
 import shopReducer from "../redux/features/shop/shopSlice";
+import wishlistReducer from "../redux/features/wishlist/wishlistSlice";
+import couponReducer from "../redux/features/coupon/couponSlice";
 import { getFavoritesFromLocalStorage } from "../Utils/localStorage";
 
 const initialFavorites = getFavoritesFromLocalStorage() || [];
@@ -16,6 +18,9 @@ const store = configureStore({
     favorites: favoritesReducer,
     cart: cartSliceReducer,
     shop: shopReducer,
+    wishlist: wishlistReducer,
+    coupon: couponReducer,
+    // chat removed
   },
 
   preloadedState: {

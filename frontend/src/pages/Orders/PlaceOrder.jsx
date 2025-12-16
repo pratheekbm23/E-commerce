@@ -7,13 +7,20 @@ import ProgressSteps from "../../components/ProgressSteps";
 import Loader from "../../components/Loader";
 import { useCreateOrderMutation } from "../../redux/api/orderApiSlice";
 import { clearCartItems } from "../../redux/features/cart/cartSlice";
+import CouponInput from "../../components/CouponInput";
 
 const PlaceOrder = () => {
   const navigate = useNavigate();
 
   const cart = useSelector((state) => state.cart);
+  const coupon = useSelector((state) => state.coupon);
 
   const [createOrder, { isLoading, error }] = useCreateOrderMutation();
+
+  // Calculate discount
+  const discountPercentage = coupon.discountPercentage || 0;
+  const discountAmount = (cart.totalPrice * discountPercentage) / 100;
+  const finalTotalPrice = (cart.totalPrice - discountAmount).toFixed(2);
 
   useEffect(() => {
     if (!cart.shippingAddress.address) {
@@ -32,7 +39,11 @@ const PlaceOrder = () => {
         itemsPrice: cart.itemsPrice,
         shippingPrice: cart.shippingPrice,
         taxPrice: cart.taxPrice,
-        totalPrice: cart.totalPrice,
+        totalPrice: finalTotalPrice,
+        // Pass coupon code for server-side validation
+        couponCode: coupon?.code || coupon?.couponCode || undefined,
+        discountPercentage: discountPercentage,
+        discountAmount: discountAmount.toFixed(2),
       }).unwrap();
       dispatch(clearCartItems());
       navigate(`/order/${res._id}`);
@@ -89,6 +100,10 @@ const PlaceOrder = () => {
 
         <div className="mt-8">
           <h2 className="text-2xl font-semibold mb-5">Order Summary</h2>
+          {/* Coupon input to apply discount on this page */}
+          <div className="mb-4 max-w-md">
+            <CouponInput />
+          </div>
           <div className="flex justify-between flex-wrap p-8 bg-[#181818]">
             <ul className="text-lg">
               <li>
@@ -103,10 +118,24 @@ const PlaceOrder = () => {
                 <span className="font-semibold mb-4">Tax:</span> $
                 {cart.taxPrice}
               </li>
-              <li>
-                <span className="font-semibold mb-4">Total:</span> $
-                {cart.totalPrice}
-              </li>
+              {discountPercentage > 0 && (
+                <>
+                  <li>
+                    <span className="font-semibold mb-4">Discount ({discountPercentage}%):</span> -$
+                    {discountAmount.toFixed(2)}
+                  </li>
+                  <li className="text-pink-500 text-xl">
+                    <span className="font-semibold mb-4">Final Total:</span> $
+                    {finalTotalPrice}
+                  </li>
+                </>
+              )}
+              {discountPercentage === 0 && (
+                <li>
+                  <span className="font-semibold mb-4">Total:</span> $
+                  {cart.totalPrice}
+                </li>
+              )}
             </ul>
 
             {error && <Message variant="danger">{error.data.message}</Message>}

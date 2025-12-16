@@ -7,7 +7,7 @@ import Product from "./Products/Product";
 
 const Home = () => {
   const { keyword } = useParams();
-  const { data, isLoading, isError } = useGetProductsQuery({ keyword });
+  const { data, isLoading, isError, error } = useGetProductsQuery({ keyword });
 
   return (
     <>
@@ -16,7 +16,11 @@ const Home = () => {
         <Loader />
       ) : isError ? (
         <Message variant="danger">
-          {isError?.data.message || isError.error}
+          {(
+            (error &&
+              ("data" in error ? error?.data?.message : error?.error)) ||
+            "An unexpected error occurred"
+          )}
         </Message>
       ) : (
         <>
@@ -35,11 +39,17 @@ const Home = () => {
 
           <div>
             <div className="flex justify-center flex-wrap mt-[2rem]">
-              {data.products.map((product) => (
+              {data?.products?.length ? (
+                data.products.map((product) => (
                 <div key={product._id}>
                   <Product product={product} />
                 </div>
-              ))}
+                ))
+              ) : (
+                <div className="w-full flex justify-center mt-8">
+                  <Message variant="info">No products found.</Message>
+                </div>
+              )}
             </div>
           </div>
         </>

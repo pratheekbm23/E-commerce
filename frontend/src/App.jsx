@@ -11,6 +11,7 @@ const App = () => {
       <main className="py-3">
         <Outlet />
       </main>
+      {/* Chatbot removed */}
     </>
   );
 };

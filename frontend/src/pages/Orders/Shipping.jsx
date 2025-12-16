@@ -87,6 +87,8 @@ const Shipping = () => {
               onChange={(e) => setCountry(e.target.value)}
             />
           </div>
+
+          
           <div className="mb-4">
             <label className="block text-gray-400">Select Method</label>
             <div className="mt-2">
