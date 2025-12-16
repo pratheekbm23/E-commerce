@@ -24,6 +24,7 @@ import ProductUpdate from "./pages/Admin/ProductUpdate";
 
 import Home from "./pages/Home.jsx";
 import Favorites from "./pages/Products/Favorites.jsx";
+import Wishlist from "./pages/Wishlist.jsx";
 import ProductDetails from "./pages/Products/ProductDetails.jsx";
 
 import Cart from "./pages/Cart.jsx";
@@ -53,6 +54,7 @@ const router = createBrowserRouter(
         <Route path="/shipping" element={<Shipping />} />
         <Route path="/placeorder" element={<PlaceOrder />} />
         <Route path="/order/:id" element={<Order />} />
+        <Route path="/wishlist" element={<Wishlist />} />
       </Route>
 
       <Route path="/admin" element={<AdminRoute />}>

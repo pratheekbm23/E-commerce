@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import { addToCart } from "../../redux/features/cart/cartSlice";
 import { toast } from "react-toastify";
 import HeartIcon from "./HeartIcon";
+import WishlistButton from "../../components/WishlistButton";
 
 const ProductCard = ({ p }) => {
   const dispatch = useDispatch();
@@ -31,6 +32,7 @@ const ProductCard = ({ p }) => {
           />
         </Link>
         <HeartIcon product={p} />
+        <WishlistButton product={p} />
       </section>
 
       <div className="p-5">

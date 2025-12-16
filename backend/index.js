@@ -13,9 +13,9 @@ import uploadRoutes from "./routes/uploadRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import wishlistRoutes from "./routes/wishlistRoutes.js";
 import couponRoutes from "./routes/couponRoutes.js";
-import chatRoutes from "./routes/chatRoutes.js";
 
-dotenv.config();
+// Load env from backend/.env to ensure variables are available when running from project root
+dotenv.config({ path: path.resolve(process.cwd(), "backend", ".env") });
 const port = process.env.PORT || 5000;
 
 connectDB();
@@ -33,7 +33,7 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/coupons", couponRoutes);
-app.use("/api/chat", chatRoutes);
+// Chatbot removed
 
 app.get("/api/config/paypal", (req, res) => {
   res.send({ clientId: process.env.PAYPAL_CLIENT_ID });
