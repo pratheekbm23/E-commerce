@@ -1,5 +1,6 @@
 import Order from "../models/orderModel.js";
 import Product from "../models/productModel.js";
+import Coupon from "../models/couponModel.js";
 
 // Utility Function
 function calcPrices(orderItems) {
@@ -28,7 +29,7 @@ function calcPrices(orderItems) {
 
 const createOrder = async (req, res) => {
   try {
-    const { orderItems, shippingAddress, paymentMethod } = req.body;
+    const { orderItems, shippingAddress, paymentMethod, couponCode } = req.body;
 
     if (orderItems && orderItems.length === 0) {
       res.status(400);
@@ -60,6 +61,26 @@ const createOrder = async (req, res) => {
     const { itemsPrice, taxPrice, shippingPrice, totalPrice } =
       calcPrices(dbOrderItems);
 
+    // Optional: validate coupon and apply discount server-side
+    let discountPercentage = 0;
+    let discountAmount = 0;
+    if (couponCode && typeof couponCode === "string") {
+      const coupon = await Coupon.findOne({
+        code: couponCode.toUpperCase(),
+        isActive: true,
+      });
+      if (coupon) {
+        discountPercentage = Number(coupon.discountPercentage) || 0;
+        discountAmount = (
+          (Number(totalPrice) * discountPercentage) / 100
+        ).toFixed(2);
+      }
+    }
+
+    const finalTotalPrice = (
+      Number(totalPrice) - Number(discountAmount)
+    ).toFixed(2);
+
     const order = new Order({
       orderItems: dbOrderItems,
       user: req.user._id,
@@ -68,7 +89,10 @@ const createOrder = async (req, res) => {
       itemsPrice,
       taxPrice,
       shippingPrice,
-      totalPrice,
+      totalPrice: finalTotalPrice,
+      discountPercentage,
+      discountAmount,
+      couponCode: couponCode ? couponCode.toUpperCase() : undefined,
     });
 
     const createdOrder = await order.save();

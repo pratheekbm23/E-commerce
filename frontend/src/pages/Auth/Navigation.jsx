@@ -92,6 +92,7 @@ const Navigation = () => {
             <FavoritesCount />
           </div>
         </Link>
+
       </div>
 
       <div className="relative">
